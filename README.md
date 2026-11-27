@@ -117,3 +117,13 @@ Chrome ограничивает работу расширений на служ�
 ## Версия 2.1.3
 
 Исправлено извлечение текста из HTML-редакторов: границы абзацев и BR учитываются при локальной и онлайн-проверке.
+
+## Лицензия и конфиденциальность
+
+- [Лицензия Proprietary Freeware](LICENSE)
+- [Политика конфиденциальности — полная версия (RU)](PRIVACY.md)
+- [Privacy Policy — full edition (EN)](PRIVACY_EN.md)
+- [Политика конфиденциальности — локальная версия (RU)](PRIVACY_LOCAL_RU.md)
+- [Privacy Policy — local edition (EN)](PRIVACY_LOCAL_EN.md)
+
+Поддержка: [ipbatman69@gmail.com](mailto:ipbatman69@gmail.com).
