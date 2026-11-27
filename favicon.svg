@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">ТекстРед</title>
+  <desc id="desc">Три строки текста и зелёная галочка на фоне цвета бумаги.</desc>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="#F7F4EC" stroke="#CEC7BA" stroke-width="16"/>
+  <path d="M116 148h280M116 246h204M116 354h280" fill="none" stroke="#3F3D37" stroke-width="46" stroke-linecap="round"/>
+  <path d="m329 243 30 31 59-77" fill="none" stroke="#536B58" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

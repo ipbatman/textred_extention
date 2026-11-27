@@ -1,0 +1,25 @@
+:root {color-scheme:light; font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#26313c;background:#fff}
+*{box-sizing:border-box}
+body{width:350px;margin:0}
+main{padding:18px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:19px}
+.symbol{background:#fff0d8;border-radius:11px;color:#9d4c0f;font-weight:800;font-size:18px;padding:12px 9px}
+h1{font-size:16px;line-height:1.3;margin:0 0 3px}
+p{margin:0}header p{font-size:12px;color:#697787}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f5f7f9;border-radius:10px;gap:12px}
+.switch-row b{display:block;font-size:13px}
+.switch-row small{display:block;font-size:11px;color:#6a7786;margin-top:4px}
+input[type=checkbox]{accent-color:#ae601a;cursor:pointer;width:17px;height:17px}
+section{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+section label{font-size:13px;font-weight:600}
+select{background:white;border:1px solid #ccd3dc;border-radius:7px;padding:7px;color:#26313c}
+.category-heading{display:flex;align-items:center;justify-content:space-between;margin-top:23px;margin-bottom:7px}
+h2{font-size:13px;margin:0}button{border:0;background:transparent;color:#9b561e;font-size:12px;cursor:pointer}
+.category{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f3;font-size:12px;gap:6px}
+.category small{font-size:11px;color:#82909f;margin-left:4px}
+.note{font-size:11px;line-height:1.5;color:#6d7c89;margin-top:17px}
+.status{font-size:11px;color:#2d7955;min-height:14px;margin-top:8px}
+
+.brand-icon{width:44px;height:44px}.online{margin:16px 0 0;padding:0;border:0;min-width:0}.online legend{font-size:13px;font-weight:650;margin-bottom:8px}.segments{display:flex;background:#f3f1eb;border-radius:9px;padding:3px;gap:3px}.segments label{flex:1;position:relative;cursor:pointer}.segments input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.segments span{display:block;text-align:center;font-size:11px;padding:9px 3px;border-radius:6px}.segments input:checked+span{background:#536b58;color:white;font-weight:600}.segments input:focus-visible+span{outline:2px solid #536b58;outline-offset:2px}.online .note{margin-top:8px}footer{border-top:1px solid #e8e5dc;margin-top:12px;padding-top:12px;text-align:center}footer a{color:#536b58;font-size:12px;font-weight:600;text-decoration:none}footer a:hover{text-decoration:underline}
+
+.version{font-size:11px;font-weight:500;color:#697787;margin-left:5px;white-space:nowrap}
