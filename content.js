@@ -114,22 +114,38 @@
     if (!states.has(el)) states.set(el, { matches: [], ranges: [], timer: null, mirror: null, highlightName: null });
     return states.get(el);
   }
+  // Preserve paragraph and explicit line breaks without modifying the editor DOM.
   function getTextNodes(el) {
-    const nodes = [], starts = [];
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        if (!node.nodeValue || node.parentElement?.closest('script,style,[data-gwc-ui]')) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
+    const nodes = [], starts = [], parts = [];
+    let total = 0, pendingBreak = false;
+    const append = value => { parts.push(value); total += value.length; };
+    function visit(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const value = node.nodeValue;
+        if (!value) return;
+        if (pendingBreak && total && !parts.at(-1).endsWith('\n') && !value.startsWith('\n')) append('\n');
+        pendingBreak = false;
+        nodes.push(node); starts.push(total); append(value);
+        return;
       }
-    });
-    let total = 0, node;
-    while ((node = walker.nextNode())) { nodes.push(node); starts.push(total); total += node.nodeValue.length; }
-    return { nodes, starts, text: nodes.map(n => n.nodeValue).join('') };
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.matches('script,style,[data-gwc-ui],[hidden]')) return;
+      const display = getComputedStyle(node).display;
+      if (display === 'none') return;
+      if (node.tagName === 'BR') { append('\n'); pendingBreak = false; return; }
+      const block = node !== el && /^(block|flow-root|list-item|table|table-row|table-cell|flex|grid)( |$)/.test(display);
+      if (block && total) pendingBreak = true;
+      for (const child of node.childNodes) visit(child);
+      if (block && total) pendingBreak = true;
+    }
+    visit(el);
+    return { nodes, starts, text: parts.join('') };
   }
-  function offsetPoint(info, pos) {
+  function offsetPoint(info, pos, isEnd = false) {
     for (let i = 0; i < info.nodes.length; i++) {
       const start = info.starts[i], length = info.nodes[i].nodeValue.length;
-      if (pos <= start + length) return [info.nodes[i], Math.max(0, pos - start)];
+      if (pos < start) return isEnd && i ? [info.nodes[i-1], info.nodes[i-1].nodeValue.length] : [info.nodes[i], 0];
+      if (pos < start + length || (isEnd && pos === start + length)) return [info.nodes[i], pos - start];
     }
     const last = info.nodes.at(-1);
     return last ? [last, last.nodeValue.length] : null;
@@ -141,7 +157,7 @@
     const rangeHits = [];
     const ranges = [];
     for (const hit of hits) {
-      const a = offsetPoint(info, hit.start), b = offsetPoint(info, hit.end);
+      const a = offsetPoint(info, hit.start), b = offsetPoint(info, hit.end, true);
       if (!a || !b) continue;
       const r = document.createRange();
       try { r.setStart(...a); r.setEnd(...b); } catch (_) { continue; }
