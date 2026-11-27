@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "ТекстРед 2.1.1 — проверка текста",
-  "version": "2.1.1",
+  "name": "ТекстРед 2.1.2 — проверка текста",
+  "version": "2.1.2",
   "description": "Стиль, пунктуация, Яндекс.Спеллер и LanguageTool.",
   "permissions": [
     "storage",
     "activeTab"
   ],
   "action": {
-    "default_title": "ТекстРед 2.1.1",
+    "default_title": "ТекстРед 2.1.2",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icon-16.png",
@@ -30,7 +30,9 @@
         "content.css"
       ],
       "run_at": "document_idle",
-      "all_frames": true
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
     }
   ],
   "web_accessible_resources": [

@@ -42,13 +42,16 @@
   }
   function isField(el) {
     if (!(el instanceof HTMLElement) || el.closest('[data-gwc-ui]')) return false;
+    if (el === document.body && document.designMode.toLowerCase() === 'on') return true;
     if (el instanceof HTMLTextAreaElement) return !el.disabled && !el.readOnly;
     if (el instanceof HTMLInputElement) return ['text', 'search', 'url', 'email', ''].includes(el.type) && !el.disabled && !el.readOnly;
     return el.isContentEditable && (el.getAttribute('contenteditable') !== 'false') &&
       !(el.parentElement && el.parentElement.isContentEditable);
   }
   function getField(target) {
-    if (!(target instanceof Element)) return null;
+    if (target === document && document.designMode.toLowerCase() === 'on') return document.body;
+    if (!(target instanceof Element) || target.closest('[data-gwc-ui]')) return null;
+    if (document.designMode.toLowerCase() === 'on' && document.body?.contains(target)) return document.body;
     const el = target.closest('textarea,input,[contenteditable]');
     if (!el) return null;
     if (el.isContentEditable && !(el instanceof HTMLInputElement) && !(el instanceof HTMLTextAreaElement)) {
@@ -65,7 +68,8 @@
     tooltip.className = 'gwc-tooltip';
     tooltip.setAttribute('role', 'tooltip');
     tooltip.hidden = true;
-    (document.body || document.documentElement).append(tooltip);
+    tooltip.contentEditable = 'false';
+    document.documentElement.append(tooltip);
     return tooltip;
   }
   function hideTooltip() { if (tooltip) tooltip.hidden = true; hoverMatch = null; }
@@ -283,7 +287,11 @@
       reset(el);
       if (settings.enabled) queue(el);
     }
-    if (settings.enabled && lastField?.isConnected && !states.has(lastField)) queue(lastField);
+    if (settings.enabled) {
+      const focused = getField(document.activeElement);
+      if (focused && !states.has(focused)) queue(focused);
+      if (lastField?.isConnected && !states.has(lastField)) queue(lastField);
+    }
   }
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && ['enabled','delay','excluded','rules','spelling'].some(k => k in changes)) refreshSettings();
