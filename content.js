@@ -29,6 +29,27 @@
   let tooltip = null;
   let hoverMatch = null;
   let scheduledScan;
+  let auditTimer = null;
+  const readText = el => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value : getTextNodes(el).text;
+  function visibleField(el) {
+    if (!el.isConnected || !isField(el) || el.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
+    if (!el.getClientRects().length) return false;
+    if (el.checkVisibility && !el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true,contentVisibilityAuto:true})) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function startAudit() {
+    if (auditTimer === null) auditTimer = setInterval(() => {
+      if (location.href !== pageURL) { pageURL = location.href; clearAll(); } else sync();
+      if (!states.size) { clearInterval(auditTimer); auditTimer = null; }
+    }, 250);
+  }
+  function clearAll() {
+    clearTimeout(scheduledScan);
+    for (const el of [...states.keys()]) reset(el);
+    lastField = null;
+    hideTooltip();
+  }
   const norm = s => s.toLocaleLowerCase('ru-RU');
   const escapeRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
 
@@ -62,7 +83,7 @@
     return isField(el) ? el : null;
   }
   function ensureTooltip() {
-    if (tooltip) return tooltip;
+    if (tooltip?.isConnected) return tooltip;
     tooltip = document.createElement('div');
     tooltip.dataset.gwcUi = '1';
     tooltip.className = 'gwc-tooltip';
@@ -100,6 +121,7 @@
     if (s.highlightName) { s.highlightName = null; updateHighlights(); }
     if (s.mirror) s.mirror.remove();
     states.delete(el);
+    if (lastField === el) lastField = null;
     hideTooltip();
   }
   function clearDecoration(el) {
@@ -112,6 +134,7 @@
   }
   function stateFor(el) {
     if (!states.has(el)) states.set(el, { matches: [], ranges: [], timer: null, mirror: null, highlightName: null });
+    startAudit();
     return states.get(el);
   }
   // Preserve paragraph and explicit line breaks without modifying the editor DOM.
@@ -202,29 +225,39 @@
       pos = hit.end;
     }
     mirror.append(document.createTextNode(el.value.slice(pos)));
-    (document.body || document.documentElement).append(mirror);
+    document.documentElement.append(mirror);
     s.mirror = mirror;
     mirrorStyle(el, mirror);
   }
   function render(el) {
-    if (!el.isConnected || !settings.enabled) { reset(el); return; }
+    if (!visibleField(el) || !settings.enabled) { reset(el); return; }
     clearDecoration(el);
     const s = stateFor(el);
+    s.snapshot = readText(el);
     if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) renderField(el, s);
     else renderEditable(el, s);
   }
   function queue(el) {
-    if (!settings.enabled || !dictionary) return;
+    if (!settings.enabled || !dictionary || !visibleField(el)) return;
     const s = stateFor(el);
     clearTimeout(s.timer);
     s.revision = (s.revision || 0) + 1; s.onlineText = null; s.onlineHits = [];
     clearDecoration(el);
-    s.timer = setTimeout(() => { s.timer = null; render(el); checkOnline(el, s); }, Math.max(500, Math.min(10000, Number(settings.delay) || 2000)));
+    s.snapshot = readText(el);
+    s.timer = setTimeout(() => { s.timer = null; if (states.get(el) !== s) return; render(el); if (states.get(el) === s) checkOnline(el, s); }, Math.max(500, Math.min(10000, Number(settings.delay) || 2000)));
   }
   function sync() {
     for (const [el, s] of states) {
-      if (!el.isConnected) { reset(el); continue; }
-      if (s.mirror) mirrorStyle(el, s.mirror);
+      if (!visibleField(el)) { reset(el); continue; }
+      if (s.snapshot !== undefined && readText(el) !== s.snapshot) {
+        reset(el);
+        if (getField(document.activeElement) === el) queue(el);
+        continue;
+      }
+      if (s.mirror) {
+        if (!s.mirror.isConnected) { reset(el); continue; }
+        mirrorStyle(el, s.mirror);
+      }
     }
   }
   function hitForEditable(s, x, y) {
@@ -249,7 +282,7 @@
     return null;
   }
   let lastField = null;
-  document.addEventListener('focusin', e => { const el=getField(e.target); if(el) lastField=el; }, true);
+  document.addEventListener('focusin', e => { const el=getField(e.target); if(el) { lastField=el; if (!states.has(el)) queue(el); } }, true);
   async function checkOnline(el, s) {
     const mode = settings.spelling;
     if (!['yandex','lt'].includes(mode) || !settings.enabled || !el.isConnected) return;
@@ -271,7 +304,7 @@
   document.addEventListener('mousemove', event => {
     const el = getField(event.target);
     const s = el && states.get(el);
-    if (!s || !s.matches.length || !settings.enabled) return hideTooltip();
+    if (!s || !visibleField(el) || !s.matches.length || !settings.enabled) return hideTooltip();
     const hit = (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) ? hitForField(s, event.clientX, event.clientY) : hitForEditable(s, event.clientX, event.clientY);
     showTooltip(hit, event.clientX, event.clientY);
   }, true);
@@ -279,22 +312,34 @@
   document.addEventListener('scroll', () => { sync(); hideTooltip(); }, true);
   window.addEventListener('resize', sync);
   window.addEventListener('blur', hideTooltip);
+  window.addEventListener('pagehide', clearAll);
+  window.addEventListener('popstate', clearAll);
+  window.addEventListener('hashchange', clearAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearAll(); });
+  document.addEventListener('focusout', e => {
+    const el = getField(e.target);
+    if (el && getField(e.relatedTarget) !== el) reset(el);
+  }, true);
+  let pageURL = location.href;
   // Capture programmatic edits / late-inserted editors without disturbing active typing.
   const mo = new MutationObserver(changes => {
-    if (!dictionary || !settings.enabled) return;
-    const touched = new Set();
-    for (const change of changes) {
+    const external = changes.some(change => {
       const target = change.target instanceof Element ? change.target : change.target.parentElement;
-      if (!target || target.closest('[data-gwc-ui]')) continue;
-      const el = getField(target);
-      if (el && !(el instanceof HTMLInputElement) && !(el instanceof HTMLTextAreaElement)) touched.add(el);
-    }
-    if (touched.size) {
-      clearTimeout(scheduledScan);
-      scheduledScan = setTimeout(() => touched.forEach(el => { if (document.activeElement !== el) queue(el); }), 600);
-    }
+      if (!target || target.closest('[data-gwc-ui]')) return false;
+      if (change.type === 'childList') {
+        const nodes = [...change.addedNodes, ...change.removedNodes];
+        if (nodes.length && nodes.every(n => n instanceof Element && n.matches('[data-gwc-ui]'))) return false;
+      }
+      return true;
+    });
+    if (!external) return;
+    if (location.href !== pageURL) { pageURL = location.href; clearAll(); return; }
+    sync();
+    // Never recheck inactive fields after a page replaces their content.
+    const focused = getField(document.activeElement);
+    if (focused && !states.has(focused)) queue(focused);
   });
-  mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+  mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class','style','hidden','inert','aria-hidden','disabled','readonly','contenteditable','type'] });
   async function refreshSettings() {
     const newSettings = await chrome.storage.local.get(DEFAULTS);
     settings = { ...DEFAULTS, ...newSettings };
