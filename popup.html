@@ -7,13 +7,13 @@
 </head>
 <body>
 <main>
-<header><img class="brand-icon" src="favicon.svg" alt="ТекстРед"><div><h1>ТекстРед <span id="version" class="version"></span></h1><p>Проверка текста при вводе</p></div></header>
+<header><img class="brand-icon" src="favicon.svg" alt="ТекстРед"><div class="brand-copy"><div class="title-row"><h1>ТекстРед <span id="version" class="version"></span></h1><a class="donate-link" href="https://boosty.to/ipbatman/donate" target="_blank" rel="noopener noreferrer" aria-label="Поддержать проект на Boosty" title="Поддержать проект на Boosty">❤</a></div><p>Проверка текста при вводе</p></div></header>
 <label class="switch-row"><span><b>Включить проверку</b><small>Автоматически: локальный стиль и правила</small></span><input type="checkbox" id="enabled"></label>
 <section><label for="delay">Пауза после ввода</label><select id="delay"><option value="1000">1 секунда</option><option value="1500">1,5 секунды</option><option value="2000">2 секунды</option><option value="3000">3 секунды</option><option value="5000">5 секунд</option></select></section>
 <label class="switch-row"><span><b>Правила пунктуации</b><small>Пробелы и знаки препинания</small></span><input type="checkbox" id="rules"></label><fieldset class="online"><legend>Проверка орфографии</legend><div class="segments"><label><input type="radio" name="spelling" value="off"><span>Выключено</span></label><label><input type="radio" name="spelling" value="yandex"><span>Яндекс</span></label><label><input type="radio" name="spelling" value="lt"><span>LanguageTool</span></label></div><p class="note">При выборе сервиса текст автоматически отправляется ему после паузы. По умолчанию выключено. LanguageTool также проверяет грамматику и стиль.</p></fieldset><div class="category-heading"><h2>Категории словаря</h2><button id="all" type="button">Выбрать все</button></div>
 <div id="categories"></div>
 <p class="note">Подсветка появится после паузы. Наведите курсор на выделенное выражение, чтобы увидеть подсказку. Словарь включает распространённые слова, поэтому возможны ложные срабатывания.</p>
 <p class="status" id="status" aria-live="polite"></p>
-<footer><a href="https://boosty.to/ipbatman/donate" target="_blank" rel="noopener noreferrer">♥ Поддержать проект на Boosty</a></footer></main><script src="popup.js"></script>
+</main><script src="popup.js"></script>
 </body>
 </html>
