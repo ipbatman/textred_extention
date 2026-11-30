@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ТекстРед 2.1.5 — проверка текста",
+  "name": "ТекстРед — проверка текста",
   "version": "2.1.5",
-  "description": "Стиль, пунктуация, Яндекс.Спеллер и LanguageTool.",
+  "description": "Стиль, пунктуация и орфография LanguageTool.",
   "permissions": [
     "storage",
     "activeTab"
